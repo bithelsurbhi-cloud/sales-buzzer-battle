@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Sales Buzzer Battle</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+    }
+
+    .hidden { display: none; }
+
+    .group {
+      border: 1px solid #334155;
+      margin: 10px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .buzz {
+      background: #22c55e;
+      color: black;
+      font-size: 24px;
+      padding: 20px;
+      width: 80%;
+      cursor: pointer;
+    }
+
+    .host {
+      background: #1e293b;
+      padding: 15px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🔥 Sales Buzzer Battle</h1>
+
+<!-- JOIN -->
+<div id="join">
+  <input id="name" placeholder="Your name" />
+  <button onclick="joinGame()">Join Game</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+
+  <h2 id="playerInfo"></h2>
+
+  <button class="buzz" onclick="buzz()">🚨 BUZZ!</button>
+
+  <h3 id="buzzResult"></h3>
+
+</div>
+
+<!-- HOST CONTROLS -->
+<div class="host">
+  <h2>HOST PANEL</h2>
+
+  <input id="question" placeholder="Enter quiz question" size="40"/>
+  <button onclick="setQuestion()">Set Question</button>
+
+  <p id="currentQuestion"></p>
+
+  <button onclick="resetBuzz()">Reset Buzz</button>
+  <button onclick="assignGroups()">Assign Groups</button>
+
+  <div id="groups"></div>
+</div>
+
+<script>
+  let players = [];
+  let groups = {};
+  let buzzed = false;
+
+  function joinGame() {
+    const name = document.getElementById("name").value;
+    if (!name) return alert("Enter your name");
+
+    players.push(name);
+    document.getElementById("join").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    document.getElementById("playerInfo").innerText = "Player: " + name;
+  }
+
+  function assignGroups() {
+    groups = {};
+    let shuffled = [...players].sort(() => 0.5 - Math.random());
+    let groupCount = Math.min(3, Math.ceil(players.length / 3));
+
+    for (let i = 0; i < shuffled.length; i++) {
+      let g = `Group ${i % groupCount + 1}`;
+      if (!groups[g]) groups[g] = [];
+      groups[g].push(shuffled[i]);
+    }
+
+    renderGroups();
+  }
+
+  function renderGroups() {
+    let html = "";
+    for (let g in groups) {
+      html += `<div class="group"><strong>${g}</strong><br>${groups[g].join(", ")}</div>`;
+    }
+    document.getElementById("groups").innerHTML = html;
+  }
+
+  function buzz() {
+    if (buzzed) return;
+    buzzed = true;
+    document.getElementById("buzzResult").innerText =
+      "🚨 BUZZED FIRST!";
+  }
+
+  function resetBuzz() {
+    buzzed = false;
+    document.getElementById("buzzResult").innerText = "";
+  }
+
+  function setQuestion() {
+    const q = document.getElementById("question").value;
+    document.getElementById("currentQuestion").innerText = "❓ " + q;
+  }
+</script>
+
+</body>
+</html>
